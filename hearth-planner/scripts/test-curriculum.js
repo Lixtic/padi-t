@@ -94,12 +94,13 @@ process.stdout.write('Curriculum Intelligence Engine tests passed.\n');
   const selectedText = 'B7.1.1.1.2 Demonstrate use of input devices';
   const otherText = 'B7.1.1.1.3 Demonstrate use of output devices';
   const selectedCode = Curriculum.codeFrom(selectedText);
+  const standardCode = 'B7.1.1.1';
   const originalLookup = Schemes.lookup;
   Schemes.lookup = (subject, cls, term, week) => ({
     type: 'teach',
     term: 'Term ' + term,
     indicators: subject === 'Computing' && cls === 'Basic 7' && term === 1 && week === 2
-      ? [selectedText, otherText]
+      ? ['B7.1.1.1 Examine the parts of a computer', selectedText, otherText]
       : [otherText]
   });
   try {
@@ -114,8 +115,11 @@ process.stdout.write('Curriculum Intelligence Engine tests passed.\n');
     });
 
     const scoped = validate();
+    const standardRejected = validate({ indicatorCodes: [standardCode] });
+    assert.match(standardRejected.error || '', /do not belong to this class, subject, term and week/, 'content-standard codes cannot be selected as exact indicators');
     assert.equal(scoped.error, undefined, 'a valid Study Notes indicator is accepted');
     assert.deepEqual(scoped.params.scheme.indicators, [selectedText], 'only the selected indicator reaches the generation contract');
+    assert.ok(scoped.params.scheme.indicators.every((text) => Curriculum.classifyCode(Curriculum.codeFrom(text)) === 'indicator'), 'the generation contract contains only classified indicators');
 
     for (const mismatch of [
       { cls: 'Basic 8' },
