@@ -125,7 +125,7 @@ function validate(body) {
   if (indicatorCodes.length > 10) return { error: 'Choose no more than 10 curriculum indicators at a time.' };
   if (indicatorCodes.length) {
     if (!scheme || !Array.isArray(scheme.indicators)) return { error: 'No curriculum indicators are loaded for this selection.' };
-    const byCode = new Map(scheme.indicators.map((text) => [Curriculum.codeFrom(text), text]).filter((entry) => entry[0]));
+    const byCode = new Map(scheme.indicators.map((text) => [Curriculum.codeFrom(text), text]).filter((entry) => entry[0] && Curriculum.classifyCode(entry[0]) === 'indicator'));
     const missing = indicatorCodes.filter((code) => !byCode.has(code));
     if (missing.length) return { error: 'One or more selected indicators do not belong to this class, subject, term and week. Refresh the curriculum selection.' };
     scheme = Object.assign({}, scheme, { indicators: indicatorCodes.map((code) => byCode.get(code)) });
