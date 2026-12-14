@@ -1665,8 +1665,8 @@
   if (resourceAction) resourceAction.addEventListener('click', () => startIndependentTool('resources', resourceTypeEl.value));
   function renderStudyIndicators(data, key) {
     const indicators = Array.isArray(data.indicators) ? data.indicators : [];
-    const selectable = indicators.filter((item) => item && item.code);
-    const unselectable = indicators.filter((item) => item && !item.code);
+    const selectable = indicators.filter((item) => item && item.code && item.codeType === 'indicator');
+    const unselectable = indicators.filter((item) => item && !(item.code && item.codeType === 'indicator'));
     const previous = Array.isArray(state.params.indicatorCodes) ? state.params.indicatorCodes : [];
     const sameContext = state.params.indicatorContextKey === key;
     const validPrevious = sameContext ? previous.filter((code) => selectable.some((item) => item.code === code)).slice(0, 10) : [];
